@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-export type Tokens = { accessToken: string; refreshToken: string };
+/** ``guest`` marks the read-only guest session a visitor browses the showcase with. */
+export type Tokens = { accessToken: string; refreshToken: string; guest?: boolean };
 
 const storageKey = "geomind.session";
 const listeners = new Set<() => void>();

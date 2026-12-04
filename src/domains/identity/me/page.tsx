@@ -10,6 +10,8 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useChangePassword } from "./api";
 import { Notice } from "@/shared/ui/notice";
+import { Navigate } from "react-router-dom";
+import { ModelSettings } from "./model";
 
 function Profile({ user }: { user: User }) {
   return (
@@ -90,7 +92,7 @@ function PasswordForm() {
   );
 }
 
-/** The account page: the signed-in profile and the change password form. */
+/** The account page: the profile, the user's own model and the change password form. */
 export function AccountPage() {
   const me = useQuery(meQuery());
 
@@ -99,7 +101,9 @@ export function AccountPage() {
       <PageHeader title="Account" />
       {me.isPending ? <Notice status="loading" what="your profile" /> : null}
       {me.isError ? <p role="alert">{me.error.message}</p> : null}
+      {String(me.data?.role) === "guest" ? <Navigate to="/signin?next=/account" replace /> : null}
       {me.data === undefined ? null : <Profile user={me.data} />}
+      {me.data === undefined || String(me.data.role) === "guest" ? null : <ModelSettings />}
       <PasswordForm />
     </div>
   );

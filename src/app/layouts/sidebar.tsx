@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
-import { Link, NavLink, useLocation, useMatch } from "react-router-dom";
+import { useViewer } from "@/shared/api/viewer";
+import { Link, NavLink, useLocation, useMatch, useNavigate } from "react-router-dom";
 import {
   BookOpen,
   Ellipsis,
@@ -147,6 +148,8 @@ function MainLink({ to, label, icon: Icon }: { to: string; label: string; icon: 
 }
 
 function MainItems() {
+  const { isGuest } = useViewer();
+  const navigate = useNavigate();
   return (
     <nav aria-label="Main">
       <SidebarGroup className="py-1">
@@ -155,7 +158,8 @@ function MainItems() {
             <SidebarMenuButton
               tooltip="New project"
               onClick={() => {
-                openMainDialog("new");
+                if (isGuest) void navigate("/signin?mode=up");
+                else openMainDialog("new");
               }}
             >
               <Plus aria-hidden="true" />
@@ -253,7 +257,10 @@ function ProjectItems({ project }: Props) {
   const designOpen = toDesignItem(rest) !== undefined;
   return (
     <>
-      <SidebarSection title={project.name} action={<ProjectMenu project={project} place="sidebar" />}>
+      <SidebarSection
+        title={project.name}
+        action={<ProjectMenu project={project} place="sidebar" />}
+      >
         <nav aria-label="Project">
           {projectNav.map((group) => (
             <SidebarMenu key={group.label ?? "pages"}>

@@ -11,6 +11,23 @@ export function useLogin() {
     mutationFn: async (input: Credentials) =>
       toData(await api.POST("/identity/authn/login", { body: input })),
     onSuccess: (response) => {
+      queryClient.clear();
+      session.set({ accessToken: response.access_token, refreshToken: response.refresh_token });
+      queryClient.setQueryData(meKey, response.user);
+    },
+  });
+}
+
+type SignUp = { name: string; email: string; password: string };
+
+/** Mutation that creates a member account and signs it in. */
+export function useSignUp() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: SignUp) =>
+      toData(await api.POST("/identity/authn/signup", { body: input })),
+    onSuccess: (response) => {
+      queryClient.clear();
       session.set({ accessToken: response.access_token, refreshToken: response.refresh_token });
       queryClient.setQueryData(meKey, response.user);
     },

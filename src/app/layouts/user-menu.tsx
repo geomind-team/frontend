@@ -1,4 +1,4 @@
-import { ChevronsUpDown, LogOut, SunMoon, UserRound, Users } from "lucide-react";
+import { ChevronsUpDown, LogIn, LogOut, SunMoon, UserRound, Users } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { meQuery, signOut } from "@/shared/api/me";
@@ -75,12 +75,35 @@ function UserButton({ user, ...props }: { user: User | undefined }) {
   );
 }
 
+/** For the read-only guest: sign in, or create an account, to chat and to save work. */
+function GuestButton() {
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton asChild size="lg" tooltip="Sign in">
+          <Link to="/signin">
+            <span className="grid size-8 flex-none place-items-center rounded-full bg-accent text-on-accent">
+              <LogIn aria-hidden="true" className="size-4" />
+            </span>
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate font-medium">Sign in</span>
+              <span className="truncate text-xs text-muted-foreground">Browsing the examples</span>
+            </span>
+          </Link>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}
+
 /** The user menu at the bottom of the sidebar: account, users (admins only), theme and sign out. */
 export function UserMenu() {
   const me = useQuery(meQuery());
   const queryClient = useQueryClient();
   const [theme, setTheme] = useTheme();
   const user = me.data;
+
+  if (String(user?.role) === "guest") return <GuestButton />;
 
   return (
     <SidebarMenu>

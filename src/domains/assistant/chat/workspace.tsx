@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { useCanChange, useViewer } from "@/shared/api/viewer";
+import { ChatLocked, ModelMissing } from "./locked";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Message } from "@/shared/api/types";
@@ -135,10 +137,15 @@ export function ChatWorkspace({ projectId, chatId, runId, messages }: Props) {
   const status = view.blocks.length === 0 && run.data !== undefined ? run.data.status : view.status;
   const active = runId !== null && (isUnfinished(status) || isUnfinished(run.data?.status));
   const stop = useStop(projectId, runId, active);
+  const { isGuest } = useViewer();
+  const canChange = useCanChange(projectId);
 
   return (
     <div className="flex h-full min-h-[420px] min-w-0 flex-col gap-3">
-      <AutoApproveAsk show={chatId === null && messages.length === 0} onAnswer={setAuto} />
+      <AutoApproveAsk
+        show={canChange && chatId === null && messages.length === 0}
+        onAnswer={setAuto}
+      />
       <DemoNotice />
       <CaseNotice projectId={projectId} />
       <div className="flex min-h-0 flex-1 flex-col">
@@ -157,28 +164,32 @@ export function ChatWorkspace({ projectId, chatId, runId, messages }: Props) {
         />
       </div>
       <PanelHints projectId={projectId} chatId={chatId} view={view} />
-      {runId === null ? null : (
+      {runId === null || !canChange ? null : (
         <RunRequest projectId={projectId} runId={runId} view={view} auto={auto} />
       )}
       {send.isError ? <SendFailure error={send.error} /> : null}
       {stop.error === null ? null : <SendFailure error={stop.error} />}
-      <Composer
-        projectId={projectId}
-        sending={pending}
-        active={active}
-        cancelling={stop.stopping}
-        onSend={(content) => {
-          void handleSend(content);
-        }}
-        onCancel={stop.stop}
-        files={files}
-        status={
-          <>
-            <AutoApproveButton on={auto} onChange={setAuto} />
-            <ChatStatus {...{ projectId, chatId, runId, view }} />
-          </>
-        }
-      />
+      {canChange ? <ModelMissing /> : null}
+      {canChange ? null : <ChatLocked guest={isGuest} />}
+      {!canChange ? null : (
+        <Composer
+          projectId={projectId}
+          sending={pending}
+          active={active}
+          cancelling={stop.stopping}
+          onSend={(content) => {
+            void handleSend(content);
+          }}
+          onCancel={stop.stop}
+          files={files}
+          status={
+            <>
+              <AutoApproveButton on={auto} onChange={setAuto} />
+              <ChatStatus {...{ projectId, chatId, runId, view }} />
+            </>
+          }
+        />
+      )}
     </div>
   );
 }

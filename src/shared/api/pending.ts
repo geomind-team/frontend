@@ -188,7 +188,40 @@ export type CaseVersionBody = {
   problems: unknown[];
 };
 
+type Tokens = {
+  access_token: string;
+  refresh_token: string;
+  user: { id: string; email: string; name: string; role: string; active: boolean };
+};
+
+/** The user's own model (backend 1.1.136): GeoMind provides no model key. */
+export type LlmSettings = {
+  provider: string | null;
+  model: string | null;
+  has_key: boolean;
+  key_hint: string | null;
+  providers: { id: string; name: string; key_url: string }[];
+};
+
+type NoBodyPost<R> = { parameters: NoParams; requestBody?: never; responses: { 200: Json<R> } };
+
 export type PendingPaths = {
+  "/identity/authn/guest": Omit<Route, "post"> & { post: NoBodyPost<Tokens> };
+  "/identity/authn/signup": Omit<Route, "post"> & {
+    post: {
+      parameters: NoParams;
+      requestBody: Json<{ name: string; email: string; password: string }>;
+      responses: { 201: Json<Tokens> };
+    };
+  };
+  "/identity/me/llm": Omit<Route, "get" | "put" | "delete"> & {
+    get: Read<LlmSettings, never>;
+    put: Write<LlmSettings, { provider: string; model: string; api_key: string | null }>;
+    delete: { parameters: NoParams; requestBody?: never; responses: { 204: { content?: never } } };
+  };
+  "/identity/me/llm/models": Omit<Route, "post"> & {
+    post: Write<{ models: string[] }, { provider: string; api_key: string | null }>;
+  };
   "/design/case/versions/{number}": Omit<Route, "get"> & {
     get: Read<CaseVersionBody, { project: string }, { number: number }>;
   };

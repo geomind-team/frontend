@@ -2,6 +2,13 @@
 
 The frontend uses semantic versions (v1.x.y). It talks to backend contract 1.0.0 and later.
 
+## 1.1.151 (2026-12-04)
+
+- Browse without an account: a visitor opens the app as the read-only guest and sees the example (showcase) projects; the chat asks to sign in or create an account.
+- Sign up on the sign in page (backend 1.1.136).
+- Account: 'Your model': choose a provider and a model and add your own API key; the key is checked by listing the provider's models. Without a model the chat shows where to add one.
+- Example projects of other users are read-only: no message box, no request cards.
+
 ## 1.1.150 (2026-11-05)
 
 - QA-363: a finished agent stays in the live busy list with a green filled circle and white check, 'done', and its steps, tokens, cost and time frozen; Total keeps counting it and says how many are still working.

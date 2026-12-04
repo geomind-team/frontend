@@ -1,13 +1,27 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { meQuery } from "@/shared/api/me";
 import { useSession } from "@/shared/api/session";
+import { startGuest } from "@/shared/api/viewer";
 
-/** Layout route: without a session it redirects to /signin and remembers the target in the URL. */
+/** Layout route: without a session the visitor browses as the read-only guest; sign in is asked
+ * only to change something. If the guest cannot start, the sign in page opens. */
 export function AuthGuard() {
   const tokens = useSession();
   const location = useLocation();
+  const queryClient = useQueryClient();
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (tokens !== null || failed) return;
+    startGuest(queryClient).catch(() => {
+      setFailed(true);
+    });
+  }, [tokens, failed, queryClient]);
+
   if (tokens !== null) return <Outlet />;
+  if (!failed) return <p className="p-6 text-muted">Loading</p>;
   const next = encodeURIComponent(location.pathname + location.search);
   return <Navigate to={`/signin?next=${next}`} replace />;
 }
