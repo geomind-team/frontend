@@ -16,7 +16,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=traefik
-      - traefik.http.routers.geomind-frontend.rule=Host(`geomind.team`)
+      - traefik.http.routers.geomind-frontend.rule=Host(`app.geomind.team`)
       - traefik.http.routers.geomind-frontend.entrypoints=websecure
       - traefik.http.routers.geomind-frontend.tls=true
       - traefik.http.routers.geomind-frontend.tls.certresolver=letsencrypt
