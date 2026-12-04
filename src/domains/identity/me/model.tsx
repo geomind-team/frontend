@@ -20,7 +20,13 @@ export const llmQuery = () => ({
 
 /** "Your model": every agent of your runs calls the model you choose, with your own API key.
  * The key is checked by listing the provider's models, which costs no tokens. */
-export function ModelSettings() {
+export function ModelSettings({
+  onSaved,
+  bare = false,
+}: {
+  onSaved?: () => void;
+  bare?: boolean;
+} = {}) {
   const queryClient = useQueryClient();
   const settings = useQuery(llmQuery());
   const [provider, setProvider] = useState<string | null>(null);
@@ -57,6 +63,7 @@ export function ModelSettings() {
       setKey("");
       models.reset();
       toast("Your model is saved. The agents now use it.");
+      onSaved?.();
     },
   });
   const clear = useMutation({
@@ -84,141 +91,148 @@ export function ModelSettings() {
 
   const error = models.error ?? save.error ?? clear.error;
 
+  const intro = (
+    <p className="text-muted">
+      GeoMind does not provide a model. Choose a provider and a model, and add your own API key:
+      every agent of your chats calls that model, and the provider bills you directly. The key is
+      stored encrypted, is used only for your own chats and is never shown again.
+    </p>
+  );
+  const body = (
+    <>
+      {current?.has_key ? (
+        <p className="mb-3 rounded-lg border border-border bg-sunken px-3 py-2">
+          In use: <strong>{current.providers.find((p) => p.id === current.provider)?.name}</strong>{" "}
+          · <span className="font-mono">{current.model}</span>
+          {current.key_hint ? (
+            <span className="text-muted"> · key ending in {current.key_hint}</span>
+          ) : null}
+        </p>
+      ) : (
+        <p role="status" className="mb-3 rounded-lg border border-warn bg-warn-soft px-3 py-2">
+          No model yet: add one to chat with the agents.
+        </p>
+      )}
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <Field className="gap-1.5">
+          <FieldLabel htmlFor="llm_provider">Provider</FieldLabel>
+          <NativeSelect
+            id="llm_provider"
+            value={chosen}
+            onChange={(event) => {
+              setProvider(event.target.value);
+              setModel(null);
+              models.reset();
+            }}
+          >
+            {(current?.providers ?? []).map((p) => (
+              <NativeSelectOption key={p.id} value={p.id}>
+                {p.name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Field className="gap-1.5">
+          <FieldLabel htmlFor="llm_key">API key</FieldLabel>
+          <Input
+            id="llm_key"
+            type="password"
+            autoComplete="off"
+            placeholder={sameProvider ? "Stored; leave empty to keep it" : "Paste your key"}
+            value={key}
+            onChange={(event) => {
+              setKey(event.target.value);
+            }}
+          />
+          {info ? (
+            <a
+              href={info.key_url}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm text-muted underline-offset-4 hover:underline"
+            >
+              Get a key from {info.name}
+            </a>
+          ) : null}
+        </Field>
+        <Button
+          type="button"
+          variant="outline"
+          className="self-start"
+          disabled={models.isPending || (key.trim() === "" && !sameProvider)}
+          onClick={() => {
+            models.mutate();
+          }}
+        >
+          {models.isPending ? "Checking the key" : "Check the key and list the models"}
+        </Button>
+        {list ? (
+          <Field className="gap-1.5">
+            <FieldLabel htmlFor="llm_model">
+              Model <span className="text-muted">({list.length} available)</span>
+            </FieldLabel>
+            <Input
+              placeholder="Filter, for example: deepseek, gpt, claude, gemini"
+              value={filter}
+              onChange={(event) => {
+                setFilter(event.target.value);
+              }}
+            />
+            <NativeSelect
+              id="llm_model"
+              size="default"
+              value={picked ?? ""}
+              onChange={(event) => {
+                setModel(event.target.value);
+              }}
+            >
+              <NativeSelectOption value="" disabled>
+                Choose a model
+              </NativeSelectOption>
+              {shown.slice(0, 400).map((m) => (
+                <NativeSelectOption key={m} value={m}>
+                  {m}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            <p className="text-sm text-muted">
+              The agents call tools, so choose a model that supports tool calling.
+            </p>
+          </Field>
+        ) : null}
+        {error ? (
+          <p role="alert" className="text-bad">
+            {toFieldMessage(error)}
+          </p>
+        ) : null}
+        <div className="flex gap-2">
+          <Button type="submit" variant="default" disabled={!picked || !list || save.isPending}>
+            Save my model
+          </Button>
+          {current?.has_key ? (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={clear.isPending}
+              onClick={() => {
+                clear.mutate();
+              }}
+            >
+              Remove my key
+            </Button>
+          ) : null}
+        </div>
+      </form>
+    </>
+  );
+  if (bare) return body;
   return (
     <Card>
       <CardHeader>
         <h2>Your model</h2>
-        <p className="text-muted">
-          GeoMind does not provide a model. Choose a provider and a model, and add your own API key:
-          every agent of your chats calls that model, and the provider bills you directly.
-        </p>
+        {intro}
       </CardHeader>
-      <CardContent>
-        {current?.has_key ? (
-          <p className="mb-3 rounded-lg border border-border bg-sunken px-3 py-2">
-            In use:{" "}
-            <strong>{current.providers.find((p) => p.id === current.provider)?.name}</strong> ·{" "}
-            <span className="font-mono">{current.model}</span>
-            {current.key_hint ? (
-              <span className="text-muted"> · key ending in {current.key_hint}</span>
-            ) : null}
-          </p>
-        ) : (
-          <p role="status" className="mb-3 rounded-lg border border-warn bg-warn-soft px-3 py-2">
-            No model yet: add one to chat with the agents.
-          </p>
-        )}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <Field className="gap-1.5">
-            <FieldLabel htmlFor="llm_provider">Provider</FieldLabel>
-            <NativeSelect
-              id="llm_provider"
-              value={chosen}
-              onChange={(event) => {
-                setProvider(event.target.value);
-                setModel(null);
-                models.reset();
-              }}
-            >
-              {(current?.providers ?? []).map((p) => (
-                <NativeSelectOption key={p.id} value={p.id}>
-                  {p.name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </Field>
-          <Field className="gap-1.5">
-            <FieldLabel htmlFor="llm_key">API key</FieldLabel>
-            <Input
-              id="llm_key"
-              type="password"
-              autoComplete="off"
-              placeholder={sameProvider ? "Stored; leave empty to keep it" : "Paste your key"}
-              value={key}
-              onChange={(event) => {
-                setKey(event.target.value);
-              }}
-            />
-            {info ? (
-              <a
-                href={info.key_url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm text-muted underline-offset-4 hover:underline"
-              >
-                Get a key from {info.name}
-              </a>
-            ) : null}
-          </Field>
-          <Button
-            type="button"
-            variant="outline"
-            className="self-start"
-            disabled={models.isPending || (key.trim() === "" && !sameProvider)}
-            onClick={() => {
-              models.mutate();
-            }}
-          >
-            {models.isPending ? "Checking the key" : "Check the key and list the models"}
-          </Button>
-          {list ? (
-            <Field className="gap-1.5">
-              <FieldLabel htmlFor="llm_model">
-                Model <span className="text-muted">({list.length} available)</span>
-              </FieldLabel>
-              <Input
-                placeholder="Filter, for example: deepseek, gpt, claude, gemini"
-                value={filter}
-                onChange={(event) => {
-                  setFilter(event.target.value);
-                }}
-              />
-              <NativeSelect
-                id="llm_model"
-                size="default"
-                value={picked ?? ""}
-                onChange={(event) => {
-                  setModel(event.target.value);
-                }}
-              >
-                <NativeSelectOption value="" disabled>
-                  Choose a model
-                </NativeSelectOption>
-                {shown.slice(0, 400).map((m) => (
-                  <NativeSelectOption key={m} value={m}>
-                    {m}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-              <p className="text-sm text-muted">
-                The agents call tools, so choose a model that supports tool calling.
-              </p>
-            </Field>
-          ) : null}
-          {error ? (
-            <p role="alert" className="text-bad">
-              {toFieldMessage(error)}
-            </p>
-          ) : null}
-          <div className="flex gap-2">
-            <Button type="submit" variant="default" disabled={!picked || !list || save.isPending}>
-              Save my model
-            </Button>
-            {current?.has_key ? (
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={clear.isPending}
-                onClick={() => {
-                  clear.mutate();
-                }}
-              >
-                Remove my key
-              </Button>
-            ) : null}
-          </div>
-        </form>
-      </CardContent>
+      <CardContent>{body}</CardContent>
     </Card>
   );
 }

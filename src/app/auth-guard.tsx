@@ -4,6 +4,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { meQuery } from "@/shared/api/me";
 import { useSession } from "@/shared/api/session";
 import { startGuest } from "@/shared/api/viewer";
+import { ModelPrompt } from "@/domains/identity/me/model-prompt";
 
 /** Layout route: without a session the visitor browses as the read-only guest; sign in is asked
  * only to change something. If the guest cannot start, the sign in page opens. */
@@ -20,7 +21,13 @@ export function AuthGuard() {
     });
   }, [tokens, failed, queryClient]);
 
-  if (tokens !== null) return <Outlet />;
+  if (tokens !== null)
+    return (
+      <>
+        <Outlet />
+        <ModelPrompt />
+      </>
+    );
   if (!failed) return <p className="p-6 text-muted">Loading</p>;
   const next = encodeURIComponent(location.pathname + location.search);
   return <Navigate to={`/signin?next=${next}`} replace />;

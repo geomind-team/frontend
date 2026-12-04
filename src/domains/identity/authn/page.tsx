@@ -79,7 +79,7 @@ function SignUpForm({ target }: { target: string }) {
       { name, email, password },
       {
         onSuccess: () => {
-          void navigate("/account?welcome=1", { replace: true, state: { target } });
+          void navigate(target, { replace: true });
         },
       },
     );
@@ -146,7 +146,7 @@ export function SignInPage() {
         <p className="text-muted">
           {mode === "in"
             ? "Design geothermal heating and cooling plants with agents."
-            : "To chat with the agents, bring your own model: after this you choose a provider, a model and add your API key."}
+            : "To chat with the agents you bring your own model: right after this you choose a provider and a model and add your API key."}
         </p>
         {mode === "in" ? <SignInForm target={target} /> : <SignUpForm target={target} />}
         <p className="text-muted">

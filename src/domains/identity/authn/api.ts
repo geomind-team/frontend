@@ -12,6 +12,7 @@ export function useLogin() {
       toData(await api.POST("/identity/authn/login", { body: input })),
     onSuccess: (response) => {
       queryClient.clear();
+      window.sessionStorage.removeItem("geomind.model-later");
       session.set({ accessToken: response.access_token, refreshToken: response.refresh_token });
       queryClient.setQueryData(meKey, response.user);
     },
@@ -28,6 +29,7 @@ export function useSignUp() {
       toData(await api.POST("/identity/authn/signup", { body: input })),
     onSuccess: (response) => {
       queryClient.clear();
+      window.sessionStorage.removeItem("geomind.model-later");
       session.set({ accessToken: response.access_token, refreshToken: response.refresh_token });
       queryClient.setQueryData(meKey, response.user);
     },

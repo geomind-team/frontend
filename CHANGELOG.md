@@ -2,6 +2,10 @@
 
 The frontend uses semantic versions (v1.x.y). It talks to backend contract 1.0.0 and later.
 
+## 1.1.152 (2026-12-05)
+
+- Right after sign in or sign up, a user without a model is asked for one in a popup: provider, model and their own API key (stored encrypted, used only for that user's chats). 'Later' closes it for the browser session.
+
 ## 1.1.151 (2026-12-04)
 
 - Browse without an account: a visitor opens the app as the read-only guest and sees the example (showcase) projects; the chat asks to sign in or create an account.
