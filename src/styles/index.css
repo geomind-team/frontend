@@ -268,3 +268,36 @@
 .data-table-numbered tbody tr::before {
   content: counter(data-row);
 }
+
+/* the Geomind mark: the dark version by default, the light one in the light theme */
+.gm-logo .gm-l {
+  display: none;
+}
+:root[data-theme="light"] .gm-logo .gm-l {
+  display: inline;
+}
+:root[data-theme="light"] .gm-logo .gm-d {
+  display: none;
+}
+:root[data-theme="light"] .gm-logo .gm-out {
+  fill: #eef2fb;
+}
+:root[data-theme="light"] .gm-logo .gm-in {
+  fill: #ff8a4d;
+  stroke: #fff;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .gm-logo .gm-l {
+    display: inline;
+  }
+  :root:not([data-theme="dark"]) .gm-logo .gm-d {
+    display: none;
+  }
+  :root:not([data-theme="dark"]) .gm-logo .gm-out {
+    fill: #eef2fb;
+  }
+  :root:not([data-theme="dark"]) .gm-logo .gm-in {
+    fill: #ff8a4d;
+    stroke: #fff;
+  }
+}
