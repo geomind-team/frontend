@@ -2,6 +2,10 @@
 
 The frontend uses semantic versions (v1.x.y). It talks to backend contract 1.0.0 and later.
 
+## 1.1.158 (2026-12-05)
+
+- Icon: the outlet port is solid, its fill the colour of its outline.
+
 ## 1.1.157 (2026-12-05)
 
 - Icon: the inlet port's outline takes its own colour.
