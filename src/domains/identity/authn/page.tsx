@@ -3,6 +3,9 @@ import { useState, type SubmitEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { toFieldMessage } from "@/shared/api/errors";
 import { useSession } from "@/shared/api/session";
+import { useQueryClient } from "@tanstack/react-query";
+import { meKey } from "@/shared/api/me";
+import type { User } from "@/shared/api/types";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -131,7 +134,9 @@ export function SignInPage() {
   const target = toTarget(params.get("next"));
   const [mode, setMode] = useState<"in" | "up">(params.get("mode") === "up" ? "up" : "in");
 
-  if (tokens !== null && tokens.guest !== true) return <Navigate to={target} replace />;
+  const cached = useQueryClient().getQueryData<User>(meKey);
+  const isGuest = tokens?.guest === true || String(cached?.role) === "guest";
+  if (tokens !== null && !isGuest) return <Navigate to={target} replace />;
 
   return (
     <main className="grid flex-1 place-items-center bg-gradient-to-b from-sunken to-surface p-6">

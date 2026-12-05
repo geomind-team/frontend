@@ -2,6 +2,11 @@
 
 The frontend uses semantic versions (v1.x.y). It talks to backend contract 1.0.0 and later.
 
+## 1.1.159 (2026-12-05)
+
+- Sign in works for a visitor browsing as the guest: a refreshed guest token kept no guest mark, so the sign in page sent the visitor straight back.
+- Projects: 'Your projects' and 'Samples' apart; samples carry a badge and show no menu to those who cannot change them; the guest sees the samples and a sign up button instead of New project.
+
 ## 1.1.158 (2026-12-05)
 
 - Icon: the outlet port is solid, its fill the colour of its outline.

@@ -57,7 +57,12 @@ async function isRefreshed(baseUrl: string): Promise<boolean> {
       message: "The refresh answer has no tokens",
     });
   }
-  session.set({ accessToken: body.access_token, refreshToken: body.refresh_token });
+  // a refreshed guest stays the guest, so sign in still opens for it
+  session.set({
+    accessToken: body.access_token,
+    refreshToken: body.refresh_token,
+    ...(tokens.guest === true ? { guest: true } : {}),
+  });
   return true;
 }
 

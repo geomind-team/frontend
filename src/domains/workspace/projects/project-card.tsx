@@ -22,9 +22,13 @@ export type ProjectMenuComponent = ComponentType<{ project: Project }>;
 export function ProjectCard({
   project,
   menu: Menu,
+  sample = false,
+  canChange = true,
 }: {
   project: Project;
   menu: ProjectMenuComponent;
+  sample?: boolean;
+  canChange?: boolean;
 }) {
   return (
     <div
@@ -40,7 +44,12 @@ export function ProjectCard({
             {project.name}
           </Link>
         </h2>
-        <Menu project={project} />
+        {sample ? (
+          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
+            Sample
+          </span>
+        ) : null}
+        {canChange ? <Menu project={project} /> : null}
       </div>
       <p className="text-muted">
         Owner {project.owner.name} · created {toDateLabel(project.created)} · updated{" "}

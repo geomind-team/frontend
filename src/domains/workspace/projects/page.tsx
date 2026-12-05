@@ -1,7 +1,8 @@
 import { Plus } from "lucide-react";
+import { useViewer } from "@/shared/api/viewer";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRef, useState, type ChangeEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toItems } from "@/shared/api/pagination";
 import { PageHeader } from "@/shared/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -145,6 +146,13 @@ export function ProjectsPage({ menu }: { menu: ProjectMenuComponent }) {
   const projects = useInfiniteQuery(projectsQuery(""));
   const [sort, setSort] = useState<Sort>(readSort);
   const items = toSorted(toItems(projects.data?.pages), sort);
+  const { user, isGuest, isAdmin } = useViewer();
+  // the samples anyone may open; everyone else sees only their own projects
+  const isSample = (p: (typeof items)[number]) => "showcase" in p && p.showcase === true;
+  const samples = items.filter(isSample);
+  const mine = items.filter((p) => !isSample(p));
+  const canChange = (p: (typeof items)[number]) =>
+    !isGuest && user !== undefined && (isAdmin || p.owner.id === user.id);
 
   return (
     <div className="mx-auto flex w-[min(1040px,100%)] flex-col">
@@ -161,29 +169,69 @@ export function ProjectsPage({ menu }: { menu: ProjectMenuComponent }) {
                 setSort(next);
               }}
             />
-            <ImportButton />
-            <Button
-              variant="default"
-              onClick={() => {
-                openMainDialog("new");
-              }}
-            >
-              <Plus aria-hidden="true" />
-              New project
-            </Button>
+            {isGuest ? null : <ImportButton />}
+            {isGuest ? (
+              <Button asChild variant="default">
+                <Link to="/signin?mode=up">Sign up to create your own</Link>
+              </Button>
+            ) : (
+              <Button
+                variant="default"
+                onClick={() => {
+                  openMainDialog("new");
+                }}
+              >
+                <Plus aria-hidden="true" />
+                New project
+              </Button>
+            )}
           </>
         }
       />
       {projects.isPending ? <Notice status="loading" what="projects" /> : null}
       {projects.isError ? <p role="alert">{projects.error.message}</p> : null}
-      {projects.isSuccess && items.length === 0 ? (
-        <p>No projects yet. Create the first one.</p>
+      {isGuest ? null : (
+        <section className="mb-6 flex flex-col gap-3">
+          <h2 className="text-base font-semibold">Your projects</h2>
+          {projects.isSuccess && mine.length === 0 ? (
+            <p className="text-muted">
+              No projects yet. Create your first one, or open a sample below.
+            </p>
+          ) : null}
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3">
+            {mine.map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                menu={menu}
+                canChange={canChange(project)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+      {samples.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <div>
+            <h2 className="text-base font-semibold">Samples</h2>
+            <p className="text-muted">
+              Finished designs anyone can open and read. Sign in and start your own project to chat
+              with the agents.
+            </p>
+          </div>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3">
+            {samples.map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                menu={menu}
+                sample
+                canChange={canChange(project)}
+              />
+            ))}
+          </div>
+        </section>
       ) : null}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3">
-        {items.map((project) => (
-          <ProjectCard key={project.id} project={project} menu={menu} />
-        ))}
-      </div>
       {projects.hasNextPage ? (
         <Button
           className="mt-3 self-start"
