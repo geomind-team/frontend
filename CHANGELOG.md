@@ -2,6 +2,10 @@
 
 The frontend uses semantic versions (v1.x.y). It talks to backend contract 1.0.0 and later.
 
+## 1.1.154 (2026-12-05)
+
+- The Geomind icon is now a heat exchanger: one hot pipe winding through a box from its inlet to its outlet, cooling from ember to deep rose; it replaces the G of 1.1.153 (favicons and the Logo component).
+
 ## 1.1.153 (2026-12-05)
 
 - New Geomind icon: a G drawn as the strata of the ground around a glowing core of geothermal heat; the favicons (svg, ico, 16, 32, apple touch) and the Logo component.
