@@ -284,7 +284,7 @@
 }
 :root[data-theme="light"] .gm-logo .gm-in {
   fill: #ff8a4d;
-  stroke: #fff;
+  stroke: #ff8a4d;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) .gm-logo .gm-l {
@@ -298,6 +298,6 @@
   }
   :root:not([data-theme="dark"]) .gm-logo .gm-in {
     fill: #ff8a4d;
-    stroke: #fff;
+    stroke: #ff8a4d;
   }
 }

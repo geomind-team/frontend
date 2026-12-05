@@ -2,6 +2,10 @@
 
 The frontend uses semantic versions (v1.x.y). It talks to backend contract 1.0.0 and later.
 
+## 1.1.157 (2026-12-05)
+
+- Icon: the inlet port's outline takes its own colour.
+
 ## 1.1.156 (2026-12-05)
 
 - The icon has a light and a dark version: the favicon follows the system's colour scheme, the Logo in the app follows the app's theme.
