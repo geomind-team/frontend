@@ -2,6 +2,10 @@
 
 The frontend uses semantic versions (v1.x.y). It talks to backend contract 1.0.0 and later.
 
+## 1.1.153 (2026-12-05)
+
+- New Geomind icon: a G drawn as the strata of the ground around a glowing core of geothermal heat; the favicons (svg, ico, 16, 32, apple touch) and the Logo component.
+
 ## 1.1.152 (2026-12-05)
 
 - Right after sign in or sign up, a user without a model is asked for one in a popup: provider, model and their own API key (stored encrypted, used only for that user's chats). 'Later' closes it for the browser session.
